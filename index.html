@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAIA_GOO - Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+body{font-family:'Cairo',sans-serif;background:#0f0f1a;color:white}
+.card{background:#1a1a2e;border:1px solid #2d2d44;border-radius:20px}
+.input{width:100%;background:#0f0f1a;border:1px solid #333;padding:14px;border-radius:12px;color:white;outline:none}
+.btn-main{background:linear-gradient(135deg,#7c3aed,#db2777);padding:14px;border-radius:12px;font-weight:900;width:100%}
+.progress-bar{height:10px;background:#333;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#db2777);transition:0.5s}
+.hidden{display:none!important}
+.stage{cursor:pointer;transition:0.2s}
+.stage:hover{background:#2a2a45!important;transform:scale(1.01)}
+.stage.locked-stage{opacity:0.5;cursor:not-allowed}
+</style>
+</head>
+<body>
+<div class="max-w-md mx-auto p-4">
+<div class="flex justify-between items-center py-3">
+<div class="font-black text-2xl">SAIA<span class="text-purple-500">_GOO</span> 🚀</div>
+<button id="logoutBtn" onclick="logout()" class="hidden bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-xs font-bold">خروج ↩️</button>
+</div>
+
+<!-- AUTH -->
+<div id="authPage">
+<div class="card p-6 mt-6 text-center">
+<h1 class="text-2xl font-black">مرحبا بيك فـ SAIA_GOO</h1>
+<p class="text-zinc-400 text-sm mt-2">سجل حسابك و بدا المسار ديالك</p>
+<div class="flex gap-2 mt-6 bg-black/30 p-1 rounded-xl">
+<button onclick="showTab('login')" id="tabLogin" class="flex-1 py-2 rounded-lg bg-purple-600 font-bold">دخول</button>
+<button onclick="showTab('register')" id="tabRegister" class="flex-1 py-2 rounded-lg font-bold">حساب جديد</button>
+</div>
+<div id="loginForm" class="mt-5 space-y-3 text-right">
+<input id="loginPhone" class="input" placeholder="نمرة الواتساب">
+<input id="loginPass" type="password" class="input" placeholder="كلمة السر">
+<button onclick="doLogin()" class="btn-main">دخول للحساب ديالي →</button>
+</div>
+<div id="registerForm" class="mt-5 space-y-3 text-right hidden">
+<input id="regName" class="input" placeholder="الإسم الكامل">
+<input id="regPhone" class="input" placeholder="نمرة الواتساب">
+<input id="regPass" type="password" class="input" placeholder="كلمة السر">
+<button onclick="doRegister()" class="btn-main">إنشاء حساب جديد ✨</button>
+</div>
+<p id="authMsg" class="text-red-400 text-sm mt-3"></p>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashPage" class="hidden">
+<div class="card p-5 mt-2">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center text-xl font-black" id="avatar">S</div>
+<div><div class="font-black" id="userName">...</div><div class="text-xs text-zinc-400" id="userPhone">...</div></div>
+<div class="mr-auto text-left"><div class="text-[11px] text-zinc-400">الرصيد</div><div class="font-black text-green-400" id="userBalance">0 درهم</div></div>
+</div>
+<div class="mt-4"><div class="flex justify-between text-xs mb-1"><span>التقدم العام</span><span id="totalProgressText">0%</span></div><div class="progress-bar"><div id="totalProgress" class="progress-fill" style="width:0%"></div></div></div>
+</div>
+
+<!-- TRACK 100 -->
+<div class="card p-5 mt-4">
+<div class="flex justify-between"><div><h3 class="font-black text-lg">المسار الأول - البداية</h3><p class="text-zinc-400 text-sm">100 درهم • 4 مراحل</p></div><div id="lock100" class="text-3xl">🔒</div><div id="unlock100" class="hidden text-3xl">🔓</div></div>
+<div id="locked100Area">
+<p class="text-sm text-zinc-400 mt-3">هاد المسار مسدود. خلص 100 درهم باش يتحل.</p>
+<div class="flex gap-2 mt-3"><input id="code100" class="input flex-1" placeholder="دخل الكود"><button onclick="unlockTrack(100)" class="bg-purple-600 px-4 rounded-xl font-bold">فتح</button></div>
+<p class="text-[11px] text-yellow-400 mt-2">للتجربة: SAIA100</p>
+<a href="https://wa.me/212600000000?text=بغيت مسار 100 درهم" class="block text-center bg-green-600 py-3 rounded-xl font-bold mt-3">خلص عبر واتساب 💬</a>
+</div>
+<div id="unlocked100Area" class="hidden mt-4 space-y-2"></div>
+</div>
+
+<!-- TRACK 500 -->
+<div class="card p-5 mt-4">
+<div class="flex justify-between"><div><h3 class="font-black text-lg">المسار الثاني - الإحترافي</h3><p class="text-zinc-400 text-sm">500 درهم • 5 مراحل</p></div><div id="lock500" class="text-3xl">🔒</div><div id="unlock500" class="hidden text-3xl">🔓</div></div>
+<div id="locked500Area">
+<p class="text-sm text-zinc-400 mt-3">هاد المسار مسدود. خلص 500 درهم باش يتحل.</p>
+<div class="flex gap-2 mt-3"><input id="code500" class="input flex-1" placeholder="دخل الكود"><button onclick="unlockTrack(500)" class="bg-pink-600 px-4 rounded-xl font-bold">فتح</button></div>
+<p class="text-[11px] text-yellow-400 mt-2">للتجربة: SAIA500</p>
+<a href="https://wa.me/212600000000?text=بغيت مسار 500 درهم" class="block text-center bg-green-600 py-3 rounded-xl font-bold mt-3">خلص عبر واتساب 💬</a>
+</div>
+<div id="unlocked500Area" class="hidden mt-4 space-y-2"></div>
+</div>
+</div>
+
+<!-- STAGE DETAIL PAGE - هادي هي اللي كانت ناقصة -->
+<div id="stagePage" class="hidden">
+<button onclick="backToDash()" class="bg-white/10 px-4 py-2 rounded-full text-sm font-bold mt-2">← رجع للمسارات</button>
+<div class="card p-5 mt-4">
+<div id="stageBadge" class="text-xs bg-purple-600/20 text-purple-300 px-3 py-1 rounded-full inline-block font-bold">مسار 100</div>
+<h2 id="stageTitle" class="text-xl font-black mt-3">...</h2>
+<p id="stageDesc" class="text-zinc-400 text-sm mt-1">...</p>
+<div class="bg-black rounded-2xl h-48 flex flex-col items-center justify-center mt-4 border border-zinc-800">
+<div class="text-4xl">🎥</div>
+<p class="text-sm text-zinc-400 mt-2">فيديو الشرح ديال هاد المرحلة</p>
+<p class="text-[11px] text-zinc-600">هنا غادي تحط ليان الفيديو ديالك</p>
+</div>
+<div class="bg-yellow-500/10 border border-yellow-500/30 p-4 rounded-xl mt-4">
+<p class="font-bold text-yellow-300 text-sm">📝 شنو خاصك تدير فهاد المرحلة:</p>
+<p id="stageTask" class="text-sm mt-1 leading-6">...</p>
+</div>
+<button id="completeBtn" onclick="completeCurrentStage()" class="btn-main mt-4">✅ ساليت هاد المرحلة - دوز للمرحلة الجاية</button>
+<button id="alreadyDoneBtn" class="hidden w-full bg-green-600/20 text-green-400 py-3 rounded-xl font-bold mt-4">✅ هاد المرحلة ساليتيها - دوز للجاية 👇</button>
+</div>
+</div>
+
+</div>
+
+<script>
+const TRACKS = {
+100: [
+{title:"المرحلة 1: كيفاش تخدم المنصة", desc:"شرح كامل للمنصة و كيفاش غادي تربح", task:"1. تفرج فالفيديو كامل\n2. فهم كيفاش كتخدم المنصة\n3. كليكي على زر ساليت باش تحل المرحلة 2"},
+{title:"المرحلة 2: أول خدمة ليك", desc:"كيفاش تجيب أول كليان", task:"1. تفرج فالفيديو\n2. صايب البروفيل ديالك\n3. صيفط أول رسالة لكليان"},
+{title:"المرحلة 3: التسويق فالواتساب", desc:"رسائل و طريقة الهدرة مع الكليان", task:"1. حفظ الرسائل اللي عطيناك\n2. صيفطهم لـ 10 ديال الناس\n3. سكريني و صيفط لينا"},
+{title:"المرحلة 4: سحب الأرباح", desc:"كيفاش تسحب فلوسك", task:"1. وصلتي لـ 100 درهم؟\n2. طلب السحب من هنا\n3. الفلوس كيوصلوك فـ 24 ساعة"},
+],
+500: [
+{title:"المرحلة 1: الإحتراف فالبيع", desc:"تقنيات البيع المتقدمة", task:"تفرج فالفيديو و طبق تقنية البيع"},
+{title:"المرحلة 2: إعلانات فيسبوك", desc:"كيفاش تطلق إعلان", task:"تعلم كيفاش تطلق أول إعلان بـ 30 درهم"},
+{title:"المرحلة 3: بناء فريق", desc:"كيفاش تدير فريق", task:"جيب 3 ديال الناس يخدمو معاك"},
+{title:"المرحلة 4: الأتمتة", desc:"خلي الخدمة خدامة بوحدها", task:"ركب الرد التلقائي فالواتساب"},
+{title:"المرحلة 5: سحب أرباح كبيرة", desc:"سحب و إدارة رأس المال", task:"سحب الأرباح الكبيرة و إعادة الإستثمار"},
+]
+};
+let currentUser=null;
+let currentStage={track:0, idx:0};
+
+function getUsers(){ return JSON.parse(localStorage.getItem('saia_users')||'{}'); }
+function saveUsers(u){ localStorage.setItem('saia_users', JSON.stringify(u)); }
+function showTab(t){
+document.getElementById('loginForm').classList.toggle('hidden', t!=='login');
+document.getElementById('registerForm').classList.toggle('hidden', t!=='register');
+document.getElementById('tabLogin').className='flex-1 py-2 rounded-lg font-bold '+(t==='login'?'bg-purple-600':'');
+document.getElementById('tabRegister').className='flex-1 py-2 rounded-lg font-bold '+(t==='register'?'bg-purple-600':'');
+}
+function doRegister(){
+let name=document.getElementById('regName').value.trim();
+let phone=document.getElementById('regPhone').value.trim();
+let pass=document.getElementById('regPass').value.trim();
+if(!name||!phone||pass.length<4){ document.getElementById('authMsg').innerText='عمر كلشي، كلمة السر على الأقل 4'; return; }
+let users=getUsers();
+if(users[phone]){ document.getElementById('authMsg').innerText='هاد النمرة مسجلة، دير دخول'; return; }
+users[phone]={name,phone,pass,unlocked:[],done:[],balance:0}; saveUsers(users);
+currentUser=users[phone]; localStorage.setItem('saia_current',JSON.stringify(currentUser)); showDash();
+}
+function doLogin(){
+let phone=document.getElementById('loginPhone').value.trim();
+let pass=document.getElementById('loginPass').value.trim();
+let users=getUsers();
+if(!users[phone]||users[phone].pass!==pass){ document.getElementById('authMsg').innerText='النمرة ولا كلمة السر غالطة'; return; }
+currentUser=users[phone]; localStorage.setItem('saia_current',JSON.stringify(currentUser)); showDash();
+}
+function logout(){ currentUser=null; localStorage.removeItem('saia_current'); document.getElementById('dashPage').classList.add('hidden'); document.getElementById('stagePage').classList.add('hidden'); document.getElementById('authPage').classList.remove('hidden'); document.getElementById('logoutBtn').classList.add('hidden'); }
+function unlockTrack(amount){
+let code = amount===100 ? document.getElementById('code100').value.trim().toUpperCase() : document.getElementById('code500').value.trim().toUpperCase();
+let valid = amount===100 ? 'SAIA100' : 'SAIA500';
+if(code!==valid){ alert('الكود غالط ❌'); return; }
+if(!currentUser.unlocked.includes(amount)) currentUser.unlocked.push(amount);
+persist(); renderTracks(); alert('مبروك 🎉 المسار تحل!');
+}
+
+// === الإصلاح هنا: المراحل كيتحلو بالترتيب ===
+function openStage(track, idx){
+// إلا المرحلة اللي قبلها ما سالاش، ما يتحلش
+if(idx>0 && !currentUser.done.includes(track+'-'+(idx-1))){ alert('⚠️ خاصك تسالي المرحلة '+(idx)+' عاد تحل هادي'); return; }
+currentStage={track, idx};
+let s = TRACKS[track][idx];
+document.getElementById('dashPage').classList.add('hidden');
+document.getElementById('stagePage').classList.remove('hidden');
+document.getElementById('stageBadge').innerText = 'مسار '+track+' درهم • المرحلة '+(idx+1);
+document.getElementById('stageTitle').innerText = s.title;
+document.getElementById('stageDesc').innerText = s.desc;
+document.getElementById('stageTask').innerText = s.task;
+let isDone = currentUser.done.includes(track+'-'+idx);
+document.getElementById('completeBtn').classList.toggle('hidden', isDone);
+document.getElementById('alreadyDoneBtn').classList.toggle('hidden', !isDone);
+window.scrollTo(0,0);
+}
+function backToDash(){ document.getElementById('stagePage').classList.add('hidden'); document.getElementById('dashPage').classList.remove('hidden'); renderTracks(); }
+function completeCurrentStage(){
+let key = currentStage.track+'-'+currentStage.idx;
+if(!currentUser.done.includes(key)){ currentUser.done.push(key); currentUser.balance += currentStage.track===100?10:25; }
+persist(); alert('برافو ✅ ساليتي المرحلة! + '+(currentStage.track===100?10:25)+' درهم تزادو ليك');
+backToDash();
+}
+function persist(){ let users=getUsers(); users[currentUser.phone]=currentUser; saveUsers(users); localStorage.setItem('saia_current',JSON.stringify(currentUser)); document.getElementById('userBalance').innerText=currentUser.balance+' درهم'; }
+function renderTracks(){
+[100,500].forEach(amount=>{
+let isUnlocked = currentUser.unlocked.includes(amount);
+document.getElementById('locked'+amount+'Area').classList.toggle('hidden', isUnlocked);
+document.getElementById('unlocked'+amount+'Area').classList.toggle('hidden', !isUnlocked);
+document.getElementById('lock'+amount).classList.toggle('hidden', isUnlocked);
+document.getElementById('unlock'+amount).classList.toggle('hidden', !isUnlocked);
+let container=document.getElementById('unlocked'+amount+'Area');
+if(isUnlocked){
+container.innerHTML = TRACKS[amount].map((s,i)=>{
+let key=amount+'-'+i; let done=currentUser.done.includes(key);
+let prevDone = i===0 || currentUser.done.includes(amount+'-'+(i-1));
+let locked = !prevDone;
+return `<div onclick="openStage(${amount},${i})" class="stage flex gap-3 bg-black/30 p-3 rounded-xl items-center ${locked?'locked-stage':''}">
+<div class="w-9 h-9 rounded-full flex items-center justify-center font-black text-sm ${done?'bg-green-600':'bg-purple-600'}">${done?'✓':(locked?'🔒':i+1)}</div>
+<div class="flex-1"><div class="font-bold text-sm ${done?'line-through text-zinc-500':''}">${s.title}</div><div class="text-xs text-zinc-400">${s.desc}</div></div>
+<span class="text-xs ${done?'text-green-400':'text-purple-400 font-bold'}">${done?'✅ ساليتي': locked?'🔒 مسدودة':'دخل →'}</span>
+</div>`
+}).join('');
+}
+});
+let total = TRACKS[100].length+TRACKS[500].length;
+let pct = Math.round(currentUser.done.length/total*100);
+document.getElementById('totalProgress').style.width=pct+'%';
+document.getElementById('totalProgressText').innerText=pct+'%';
+}
+function showDash(){
+document.getElementById('authPage').classList.add('hidden');
+document.getElementById('stagePage').classList.add('hidden');
+document.getElementById('dashPage').classList.remove('hidden');
+document.getElementById('logoutBtn').classList.remove('hidden');
+document.getElementById('userName').innerText=currentUser.name;
+document.getElementById('userPhone').innerText=currentUser.phone;
+document.getElementById('avatar').innerText=currentUser.name.charAt(0).toUpperCase();
+document.getElementById('userBalance').innerText=currentUser.balance+' درهم';
+renderTracks();
+}
+let saved=localStorage.getItem('saia_current');
+if(saved){ currentUser=JSON.parse(saved); showDash(); }
+</script>
+</body>
+</html>
